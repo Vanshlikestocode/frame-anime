@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frame Anime</title>
+<meta name="description" content="Make a frame with your hands. Inside it, the camera is drawn as anime, live.">
+<meta name="theme-color" content="#1C1A17">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M5 3v20h12M27 29V9H15%22 fill=%22none%22 stroke=%22%23C2361F%22 stroke-width=%224%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="build/main.js"></script>
+</head>
+<body data-view="start">
+
+<section id="startSheet" class="sheet" aria-labelledby="title">
+  <div class="guide" aria-hidden="true">
+    <div class="fg fg12"><span>12F</span></div>
+    <div class="fg fg9"><span>9F</span></div>
+    <div class="fg fg6"><span>6F</span></div>
+  </div>
+  <div class="card">
+    <svg class="gesture" viewBox="0 0 160 96" role="img" aria-label="Two hands making a frame: the left hand's index finger points up and its thumb points right, the right hand's index finger points down and its thumb points left.">
+      <path d="M22 10 V80 H70" /><path d="M138 86 V16 H90" />
+      <circle cx="22" cy="10" r="4.5" /><circle cx="70" cy="80" r="4.5" /><circle cx="138" cy="86" r="4.5" /><circle cx="90" cy="16" r="4.5" />
+    </svg>
+    <h1 id="title">Frame Anime</h1>
+    <p class="lead">Hold up both hands and make a frame with your thumbs and index fingers. Inside the frame, the world is drawn as anime, live.</p>
+    <button id="start" type="button" class="btn">Start camera</button>
+    <p class="fine">Prop your phone up so both hands are free. When AI anime is on, your camera video streams to Decart while it runs; otherwise everything stays on your device. This page saves nothing.</p>
+  </div>
+</section>
+
+<section id="blockedSheet" class="sheet" aria-labelledby="blockedTitle" aria-live="polite">
+  <div class="card">
+    <h1 id="blockedTitle">The camera is blocked for this page.</h1>
+    <p class="lead" id="blockedBody"></p>
+    <button id="retry" type="button" class="btn">Try again</button>
+  </div>
+</section>
+
+<main id="live">
+  <canvas id="stage" role="img" aria-label="Your camera, with the area inside your hand frame drawn as anime."></canvas>
+  <div id="chip" role="status" aria-live="polite"><span id="chipMain"></span><span id="chipHint" hidden></span></div>
+</main>
+
+<!-- Source videos for the WebGL pass. Kept in the page (not display:none) so iOS keeps decoding them. -->
+<video id="cam" playsinline muted autoplay aria-hidden="true"></video>
+<video id="anime" playsinline muted autoplay aria-hidden="true"></video>
+</body>
+</html>

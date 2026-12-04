@@ -1,0 +1,88 @@
+:root {
+  /* An animator's desk: layout paper, ink, red pencil (accent: the drawn area / act here), blue pencil (field guide only). */
+  --paper: #F2EDE2;
+  --ink: #1C1A17;
+  --muted: #5E584F;        /* on paper, 6.0:1 */
+  --muted-on-ink: #B9B2A6; /* on ink, 8.3:1 */
+  --red: #C2361F;          /* white on it 5.5:1 */
+  --red-on-ink: #F08A6E;   /* on ink, 7.1:1 */
+  --blue: #2B5CB8;         /* lines on paper, 5.4:1 */
+
+  --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --t-xs: 13px; --t-s: 16px; --t-m: 20px; --t-l: 25px; --t-xl: 39px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r-chip: 16px;
+  --dur: .32s; --ease: cubic-bezier(.2, .7, .2, 1);
+
+  --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px);
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+html, body { height: 100%; margin: 0; }
+body { font: 300 var(--t-s)/1.55 var(--sans); color: var(--ink); overflow: hidden; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+
+/* ---------- sheets (start, camera blocked) ---------- */
+.sheet {
+  position: fixed; inset: 0; z-index: 2; background: var(--paper);
+  display: grid; place-items: center;
+  padding: calc(var(--s5) + var(--safe-t)) calc(var(--s5) + var(--safe-r)) calc(var(--s5) + var(--safe-b)) calc(var(--s5) + var(--safe-l));
+  opacity: 0; visibility: hidden; transition: opacity var(--dur) var(--ease), visibility 0s var(--dur);
+}
+body[data-view="start"] #startSheet, body[data-view="blocked"] #blockedSheet { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease); }
+
+/* the field guide: nested frames in blue pencil, like a layout sheet */
+.guide { position: absolute; inset: calc(var(--s3) + var(--safe-t)) calc(var(--s3) + var(--safe-r)) calc(var(--s3) + var(--safe-b)) calc(var(--s3) + var(--safe-l)); pointer-events: none; }
+.fg { position: absolute; border: 1px solid var(--blue); opacity: .55; }
+.fg span { position: absolute; top: var(--s1); left: var(--s2); font: 400 11px/1 var(--mono); color: var(--blue); letter-spacing: .04em; }
+.fg12 { inset: 0; }
+.fg9 { inset: 9% 9%; opacity: .4; }
+.fg6 { inset: 18% 18%; opacity: .28; }
+/* on narrow screens the text is wider than the inner fields, so those become corner marks only */
+@media (max-width: 640px) {
+  .fg9, .fg6 { mask: conic-gradient(at 28px 28px, #0000 75%, #000 0) 0 0 / calc(100% - 28px) calc(100% - 28px); }
+}
+
+.card { position: relative; width: min(100%, 30rem); background: var(--paper); padding: var(--s5); text-align: center; }
+.gesture { width: 128px; height: auto; display: block; margin: 0 auto var(--s4); overflow: visible; }
+.gesture path { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.gesture circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+h1 { font: 600 var(--t-xl)/1.1 var(--sans); letter-spacing: -.01em; margin: 0 0 var(--s3); text-wrap: balance; }
+#blockedSheet h1 { font-size: var(--t-l); }
+.lead { margin: 0 auto var(--s5); max-width: 34ch; text-wrap: pretty; }
+.fine { margin: var(--s5) auto 0; max-width: 40ch; font-size: var(--t-xs); line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+
+.btn {
+  font: 600 var(--t-s)/1 var(--sans); color: #fff; background: var(--red);
+  border: 0; border-radius: 999px; min-height: 52px; padding: 0 var(--s6); cursor: pointer;
+  transition: background-color .15s, transform .1s;
+}
+.btn:hover { background: #A92D18; }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.btn:active { transform: scale(.97); }
+.btn:disabled { background: var(--muted); cursor: progress; transform: none; }
+
+/* ---------- live camera ---------- */
+#live { position: fixed; inset: 0; visibility: hidden; }
+body[data-view="live"] #live { visibility: visible; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#chip {
+  position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--s5) + var(--safe-b));
+  width: max-content; max-width: min(calc(100vw - 2 * var(--s4) - var(--safe-l) - var(--safe-r)), 30rem);
+  background: rgb(28 26 23 / .9); color: var(--paper); border: 1px solid transparent; border-radius: var(--r-chip);
+  padding: var(--s2) var(--s4); font-size: var(--t-s); line-height: 1.4; text-align: center;
+  display: grid; gap: 2px; text-wrap: balance;
+}
+#chip:empty, #chipMain:empty { display: none; }
+#chipHint { font-size: var(--t-xs); color: var(--muted-on-ink); }
+#chip[data-tone="warn"] { border-color: var(--red-on-ink); }
+#chip[data-tone="warn"] #chipMain { color: var(--red-on-ink); }
+#chip[data-tone="live"] #chipMain { font-family: var(--mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+#chip[data-tone="live"] #chipMain::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red-on-ink); margin-right: var(--s2); vertical-align: 1px; }
+
+/* source videos: present (so iOS decodes them) but invisible */
+video { position: fixed; top: 0; left: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+
+@media (max-height: 560px) { .gesture { display: none; } .card { padding: var(--s3); } h1 { font-size: var(--t-l); } }
+@media (prefers-reduced-motion: reduce) { .sheet, body[data-view] .sheet { transition: none; } .btn { transition: none; } .btn:active { transform: none; } }
